@@ -1,0 +1,38 @@
+name: ${COMPOSE_PROJECT_NAME:?falta el --env-file del entorno}
+
+services: 
+  db: 
+    image: postgres:17-alpine
+    environment: 
+      POSTGRES_DB: ${POSTGRES_DB:-visitas}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta el fichero de secretos}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck: 
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  app: 
+    build:
+      context: ..
+      args:
+        GIT_SHA: ${GIT_SHA:-desconocido}
+    image: ${IMAGE:?falta IMAGE}:${IMAGE_TAG:?falta IMAGE_TAG}
+    depends_on:
+      db: 
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8001}:8000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-visitas}
+      APP_VERSION: ${APP_VERSION:?falta APP_VERSION}
+      FEATURE_ULTIMA_VISITA: ${FEATURE_ULTIMA_VISITA:-false}
+    restart: unless-stopped
+
+volumes:
+  pgdata: 

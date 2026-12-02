@@ -1,0 +1,6 @@
+# Todo lo que acabe en .env es un posible secreto: no se hace commit
+deploy/*.env
+# Excepción: los ficheros de variables de cada entorno no llevan secretos
+!deploy/dev.env
+!deploy/staging.env
+!deploy/prod.env
