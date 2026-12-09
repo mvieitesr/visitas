@@ -11,7 +11,7 @@ jobs:
   comprobar:
     runs-on: ubuntu-26.04
     env:
-      POSTGRES_PASSWORD: ${{ secretes.CI_DB_PASSWORD }}
+      POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD }}
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v7
