@@ -1,0 +1,29 @@
+name: CI de visitas
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-26.04
+    env:
+      POSTGRES_PASSWORD: ${{ secretes.CI_DB_PASSWORD }}
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+      - name: Revisar el Dockerfile con hadolint
+        run: docker run --rm -i hadolint/hadolint:v2.15.1 < Dockerfile
+      - name: Validar la configuración de DEV, STAGING y PROD 
+        run: |
+          # DEV no fija etiqueta ni versión: le pasamos el SHA del Commit
+          IMAGE_TAG="${{ github.sha }}" APP_VERSION="${{ github.sha }}" \
+            docker compose -f deploy/compose.yml --env-file deploy/dev.env config -q
+          # STAGING y PROD llevan su etiqueta y su versión en el .env
+          docker compose -f deploy/compose.yml --env-file deploy/staging.env config -q
+          docker compose -f deploy/compose.yml --env-file deploy/prod.env config -q
+
+
