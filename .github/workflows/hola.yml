@@ -1,0 +1,22 @@
+name: Hola Actions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  saludo:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Comprobar entorno del runner
+        run: |
+          echo "Hola desde GitHub Actions"
+          echo "Rama: ${{ github.ref_name }}"
+          echo "Commit: $ {{ github.sha }}"
+          ls -la
+
