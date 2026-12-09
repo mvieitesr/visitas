@@ -26,4 +26,25 @@ jobs:
           docker compose -f deploy/compose.yml --env-file deploy/staging.env config -q
           docker compose -f deploy/compose.yml --env-file deploy/prod.env config -q
 
+  probar-dev:
+    needs: comprobar
+    runs-on: ubuntu-26.04
+    env:
+      POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD }}
+      IMAGE_TAG: ${{ github.sha }}
+      APP_VERSION: ${{ github.sha }}
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+      - name: Construir y levantar DEV y esperar a que arranque
+        run: |
+          docker compose -f deploy/compose.yml --env-file deploy/dev.env \
+            up -d --build --wait
+      - name: Comprobar /salud y /version en DEV
+        run: |
+          curl -fsS http://localhost:8001/salud
+          curl -fsS http://localhost:8001/version
+      - name: Limpiar contenedores, redes y volúmenes de DEV
+        if: always()
+        run: docker compose -f deploy/compose.yml --env-file deploy/dev.env down -v
 
