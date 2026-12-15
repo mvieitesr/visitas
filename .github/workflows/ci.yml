@@ -16,7 +16,7 @@ jobs:
       - name: Descargar el repositorio
         uses: actions/checkout@v7
       - name: Revisar el Dockerfile con hadolint
-        run: docker run --rm -i hadolint/hadolint:v2.15.1 < Dockerfile
+        run: docker run --rm -i hadolint/hadolint:v2.16.1 < Dockerfile
       - name: Validar la configuración de DEV, STAGING y PROD 
         run: |
           # DEV no fija etiqueta ni versión: le pasamos el SHA del Commit
