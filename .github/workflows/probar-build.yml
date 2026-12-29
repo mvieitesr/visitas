@@ -1,0 +1,32 @@
+name: Probar build and push
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preparar:
+    runs-on: ubuntu-26.04
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Calcular el SHA corto del commit
+        id: sha
+        run: echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: preparar
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_build-push.yml
+    with:
+      image_tag: ${{ needs.preparar.outputs.sha }}
+      app_version: ${{ needs.preparar.outputs.sha }}
+
+  usar-imagen:
+    needs: build
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Mostrar la referencia inmutable
+        run: |
+          echo "Imagen lista: ${{ needs.build.outputs.image_ref }}"
